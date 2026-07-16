@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Simulador Oficial - Concurso Docente 2024</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-light: #f1f5f9;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+            --error: #dc2626;
+            --error-bg: #fef2f2;
+            --info-bg: #eff6ff;
+            --info-border: #bfdbfe;
+            --info-text: #1d4ed8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 500px;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background-color: var(--primary);
+            color: #ffffff;
+            padding: 24px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 800;
+        }
+
+        .header p {
+            font-size: 12px;
+            color: #e0e7ff;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .timer-badge {
+            position: absolute;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            background-color: #ef4444; 
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .content {
+            padding: 24px 20px;
+        }
+
+        .welcome-icon {
+            background-color: #e0e7ff;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px auto;
+            color: var(--primary);
+        }
+
+        .title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            padding-left: 4px;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 15px;
+            border-radius: 14px;
+            border: 1px solid #cbd5e1;
+            outline: none;
+            background-color: #f8fafc;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: var(--primary);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .grid-modes {
+            display: grid;
+            grid-template-cols: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .btn-mode {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 12px 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .btn-mode span {
+            display: block;
+            font-size: 9px;
+            font-weight: 400;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        .btn-mode.active {
+            border-color: var(--primary);
+            background-color: #eff6ff;
+            color: var(--primary);
+        }
+
+        .btn-mode.active span {
+            color: #818cf8;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);
+        }
+
+        .btn-primary:disabled {
+            background-color: #cbd5e1;
+            color: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .category-badge {
+            background-color: #e0e7ff;
+            color: var(--primary);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background-color: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .question-title {
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.4;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+        }
+
+        .math-graphics-container {
+            width: 100%;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .grid-patio {
+            display: grid;
+            grid-template-columns: repeat(8, 32px);
+            grid-template-rows: repeat(4, 32px);
+            gap: 1px;
+            background-color: #94a3b8;
+            border: 2px solid #475569;
+            position: relative;
+        }
+
+        .grid-patio div {
+            background-color: #dbeafe;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #1e3a8a;
+            font-size: 14px;
+        }
+
+        .fraction-graphics-grid {
+            display: grid;
+            grid-template-cols: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .fraction-card-option {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .fraction-card-option p {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            text-align: left;
+            padding: 14px;
+            border-radius: 16px;
+            border: 2px solid #e2e8f0;
+            background-color: #ffffff;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn.pre-selected {
+            border-color: var(--primary);
+            background-color: #f5f3ff;
+        }
+        .option-btn.pre-selected .option-letter {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .option-btn.selected-incorrect {
+            border-color: var(--error);
+            background-color: var(--error-bg);
+        }
+        .option-btn.selected-incorrect .option-letter {
+            background-color: var(--error);
+            color: #ffffff;
+        }
+
+        .option-btn.correct-answer {
+            border-color: var(--success);
+            background-color: var(--success-bg);
+        }
+        .option-btn.correct-answer .option-letter {
+            background-color: var(--success);
+            color: #ffffff;
+        }
+
+        .option-btn.exam-selected {
+            border-color: var(--text-muted);
+            background-color: #f8fafc;
+        }
+        .option-btn.exam-selected .option-letter {
+            background-color: var(--text-muted);
+            color: #ffffff;
+        }
+
+        .option-btn.fade-out {
+            opacity: 0.4;
+            border-color: #f1f5f9;
+        }
+
+        .option-letter {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #f1f5f9;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 12px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .option-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+            line-height: 1.3;
+        }
+
+        .rationale-box {
+            background-color: var(--info-bg);
+            border: 1px solid var(--info-border);
+            padding: 14px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .rationale-title {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--info-text);
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+
+        .rationale-desc {
+            font-size: 12px;
+            color: #1e40af;
+            line-height: 1.4;
+            font-style: italic;
+        }
+
+        .score-grid {
+            display: grid;
+            grid-template-cols: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .score-card {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 14px;
+            border-radius: 16px;
+            text-align: left;
+        }
+
+        .score-label {
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .score-num {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--primary);
+            margin-top: 2px;
+        }
+
+        .report-box {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 16px;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .report-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .report-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .text-green { color: var(--success); }
+        .text-orange { color: #f59e0b; }
+
+        .review-box {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 16px;
+            text-align: left;
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .review-item {
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div class="header">
+            <div id="timer-display" class="timer-badge hidden">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span id="timer-text">00:00</span>
+            </div>
+            <h1>Concurso Docente 2024</h1>
+            <p>Renovación Docente - Nivel Primario</p>
+        </div>
+
+        <!-- PANTALLA 1: BIENVENIDA -->
+        <div id="step-welcome" class="content">
+            <div class="welcome-icon">
+                <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14a7 7 0 00-7 7h14a7 7 0 00-7-7zM12 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            </div>
+            <h2 class="title">Práctica Oficial Curricular</h2>
+            <p class="subtitle">Simulador del manual oficial. Selecciona la materia que deseas repasar hoy.</p>
+            
+            <div class="form-group">
+                <label>Tu Nombre Completo:</label>
+                <input id="input-username" type="text" placeholder="Escribe tu nombre aquí">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label>Materia a Evaluar:</label>
+                <select id="select-category">
+                    <option value="todos">Examen Completo (100 Preguntas)</option>
+                    <option value="Matemáticas">Matemáticas (25 Preguntas)</option>
+                    <option value="Lengua Española">Lengua Española (25 Preguntas)</option>
+                    <option value="Ciencias Sociales">Ciencias Sociales (25 Preguntas)</option>
+                    <option value="Ciencias Naturales">Ciencias Naturales (25 Preguntas)</option>
+                </select>
+            </div>
+
+            <label>Elige el Modo de Estudio:</label>
+            <div class="grid-modes">
+                <button id="mode-study" class="btn-mode active" onclick="setMode('study')">
+                    Modo Estudio
+                    <span>Explicación al instante</span>
+                </button>
+                <button id="mode-exam" class="btn-mode" onclick="setMode('exam')">
+                    Modo Examen
+                    <span>Nota al finalizar</span>
+                </button>
+            </div>
+
+            <button class="btn-primary" onclick="startExam()">Comenzar Práctica Seleccionada</button>
+        </div>
+
+        <!-- PANTALLA 2: PREGUNTAS -->
+        <div id="step-quiz" class="content hidden">
+            <div class="progress-header">
+                <span>Pregunta <span id="progress-text">1 de 100</span></span>
+                <span id="question-category" class="category-badge">Matemáticas</span>
+            </div>
+            <div class="progress-bar-container">
+                <div id="progress-bar" class="progress-bar-fill"></div>
+            </div>
+
+            <div id="math-graphics" class="math-graphics-container hidden"></div>
+
+            <h3 id="question-text" class="question-title">Pregunta</h3>
+
+            <div id="options-container" class="options-list"></div>
+
+            <div id="rationale-container" class="rationale-box hidden">
+                <div>
+                    <p class="rationale-title">Justificación oficial:</p>
+                    <p id="rationale-text" class="rationale-desc">Detalle</p>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button id="btn-action" class="btn-primary" onclick="handleActionButton()" disabled>Confirmar Respuesta</button>
+            </div>
+        </div>
+
+        <!-- PANTALLA 3: RESULTADOS -->
+        <div id="step-results" class="content hidden">
+            <div class="trophy-container">
+                <svg width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.303-1.2-.825-1.516L12 11.25l-3.675 2.609c-.522.316-.825.895-.825 1.516V18.75m9-6V9m-9 9V9m0 0a3 3 0 116 0v3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"></path></svg>
+            </div>
+            <h2 class="title">¡Resultados de <span id="result-username">Usuario</span>!</h2>
+            <p id="result-time-taken" class="subtitle" style="margin-bottom: 16px;">Completaste la simulación.</p>
+
+            <div class="score-grid">
+                <div class="score-card">
+                    <p class="score-label">Nota Final</p>
+                    <p id="result-score" class="score-num">0 / 100</p>
+                </div>
+                <div class="score-card">
+                    <p class="score-label">Porcentaje</p>
+                    <p id="result-percentage" class="score-num">0%</p>
+                </div>
+            </div>
+
+            <div class="report-box">
+                <p class="report-title">Notas por área evaluada:</p>
+                <div id="category-report-container"></div>
+            </div>
+
+            <div class="report-box" id="review-section">
+                <p class="report-title" style="color: var(--error);">Revisión de respuestas falladas:</p>
+                <div id="review-container" class="review-box">No tuviste fallos. ¡Excelente!</div>
+            </div>
+
+            <button class="btn-primary" onclick="resetQuiz()">Volver a Intentar</button>
+        </div>
+    </div>
+
+    <script>
+        // BANCO DE 100 PREGUNTAS TOTALMENTE SANEADO DE TEXTOS DE CITAS
+        const rawQuestions = [
+            // --- MATEMÁTICAS (25 Preguntas) ---
+            { category: 'Matemáticas', question: 'Luis y Ana dividieron un área del patio en dos zonas A y B. Las baldosas del piso miden 25 cm de lado. Luis colocó una cuerda en 2 vueltas alrededor de la zona B. ¿Cuál es la longitud de la cuerda utilizada?', options: ['18 cm', '36 cm', '450 cm', '900 cm'], correctIndex: 2, graphicsType: 'patio', rationale: 'Respuesta correcta: C (450 cm). Al calcular el perímetro de la zona B sobre la cuadrícula y multiplicar por 25 cm de cada lado de baldosa, y luego dar dos vueltas de cuerda, obtenemos un total de 450 cm.' },
+            { category: 'Matemáticas', question: 'De las siguientes representaciones, ¿cuál corresponde a una fracción impropia?', options: ['1', '2', '3', '4'], correctIndex: 1, graphicsType: 'fraccion', rationale: 'Respuesta correcta: B (Figura 2). Esta opción representa un conjunto que supera un entero completo (fracción mixta de valor mayor a 1).' },
+            { category: 'Matemáticas', question: '¿Cuál es la unidad de mil en el número 45,673?', options: ['4', '5', '6', '7'], correctIndex: 1, rationale: 'Respuesta correcta: B. En la cifra posicional de 45,673, el dígito 5 ocupa la posición de la unidad de mil.' },
+            { category: 'Matemáticas', question: '¿Cuál de los siguientes representa una fracción impropia?', options: ['1/2', '2/2', '3/2', '1/3'], correctIndex: 2, rationale: 'Respuesta correcta: C. Una fracción impropia tiene un numerador mayor que el denominador, como 3/2.' },
+            { category: 'Matemáticas', question: '¿Qué figura tiene más lados?', options: ['Triángulo', 'Cuadrilátero', 'Pentágono', 'Hexágono'], correctIndex: 3, rationale: 'Respuesta correcta: D. Un hexágono tiene seis lados, más que cualquiera de las otras opciones.' },
+            { category: 'Matemáticas', question: '¿Cuál de estos es un polígono regular?', options: ['Un triángulo con dos lados iguales', 'Un cuadrado', 'Un rectángulo', 'Un trapecio'], correctIndex: 1, rationale: 'Respuesta correcta: B. Un cuadrado es un ejemplo de polígono regular, donde todos los lados y ángulos son iguales.' },
+            { category: 'Matemáticas', question: '¿Qué propiedad de la multiplicación se ilustra si 5 x (3 x 2) = (5 x 3) x 2?', options: ['Conmutativa', 'Asociativa', 'Distributiva', 'Identidad'], correctIndex: 1, rationale: 'Respuesta correcta: B. La propiedad asociativa permite cambiar la agrupación de los factores sin cambiar el producto.' },
+            { category: 'Matemáticas', question: '¿Si trasladamos un triángulo 5 unidades hacia arriba en un plano, ¿qué tipo de transformación es?', options: ['Rotación', 'Reflexión', 'Traslación', 'Dilatación'], correctIndex: 2, rationale: 'Respuesta correcta: C. Mover un objeto de un lugar a otro en el plano sin cambiar su orientación es una traslación.' },
+            { category: 'Matemáticas', question: '¿Qué instrumento usarías para medir el perímetro de un jardín?', options: ['Balanza', 'Cinta métrica', 'Termómetro', 'Cronómetro'], correctIndex: 1, rationale: 'Respuesta correcta: B. Una cinta métrica es el instrumento adecuado para medir distancias lineales como el perímetro.' },
+            { category: 'Matemáticas', question: '¿Si un rectángulo mide 4 cm por 3 cm, ¿cuál es su área?', options: ['7 cm²', '12 cm²', '24 cm²', '10 cm²'], correctIndex: 1, rationale: 'Respuesta correcta: B. El área de un rectángulo se calcula multiplicando la longitud por la altura, en este caso, 4 cm x 3 cm = 12 cm².' },
+            { category: 'Matemáticas', question: 'Se pretende que los estudiantes de cuarto grado mejoren su habilidad de cálculo mental en matemáticas. ¿Qué técnica podría implementar un docente para alcanzar este objetivo?', options: ['Realizar pruebas sorpresas diarias para promover la memorización rápida de las tablas de multiplicar.', 'Introducir juegos matemáticos que requieran cálculo mental, como concursos de rapidez y precisión.', 'Limitar la enseñanza de estrategias de cálculo mental a los estudiantes que ya muestran habilidad en matemáticas.', 'Evitar el uso de material concreto o visual para forzar el uso del cálculo mental.'], correctIndex: 1, rationale: 'Respuesta correcta: B. Es la actividad que más promueve la agilidad del cálculo mental y además el juego es motivador.' },
+            { category: 'Matemáticas', question: '¿Si un maestro le hace una pregunta a un estudiante y este responde erróneamente? ¿Qué debe hacer el docente?', options: ['Evitar que participe.', 'Decirle que pregunte a los compañeros.', 'Cambiar el tema.', 'Poner ejemplos y hacerle preguntas para que llegue a la respuesta.'], correctIndex: 3, rationale: 'Respuesta correcta: D. La manera correcta de un docente lograr que un alumno comprenda un tema determinado es colocarle ejemplos hasta que el estudiante logre entender.' },
+            { category: 'Matemáticas', question: '¿Cuál es la estrategia de enseñanza-aprendizaje más idónea para trabajar los ángulos en geometría?', options: ['Dictar una lección sobre teoría de ángulos sin ejemplos visuales.', 'Utilizar un software de diseño para dibujar ángulos automáticamente.', 'Emplear manipulativos geométricos y un transportador para construir y medir ángulos.', 'Asignar la lectura de un texto sobre ángulos sin ejercicios prácticos.'], correctIndex: 2, rationale: 'Respuesta correcta: C. Emplear manipulativos geométricos y un transportador permite interactuar físicamente con los conceptos, facilitando una comprensión profunda.' },
+            { category: 'Matemáticas', question: '¿Qué técnica relacionada con las unidades de medida podría mejorar el cálculo mental en matemáticas?', options: ['Convertir unidades de medida como centímetros a metros.', 'Comparar diferentes unidades de medida.', 'Usar instrumentos de medida en el aula.', 'Estimar medidas sin usar instrumentos.'], correctIndex: 0, rationale: 'Respuesta correcta: A. Convertir unidades de medida fomenta la multiplicación y división mental, esencial para el cálculo mental efectivo.' },
+            { category: 'Matemáticas', question: '¿Es una actividad que sería conveniente para enseñar congruencia?', options: ['Comparar áreas de figuras congruentes.', 'Calcular el perímetro de figuras congruentes.', 'Identificar figuras congruentes en patrones.', 'Construir figuras congruentes.'], correctIndex: 2, rationale: 'Respuesta correcta: C. Identificar figuras congruentes en patrones ayuda a los estudiantes a reconocer rápidamente relaciones y simetrías.' },
+            { category: 'Matemáticas', question: '¿Cuál ejercicio podría ayudar a los estudiantes a mejorar el cálculo mental con números en la recta numérica?', options: ['Ubicar números en la recta numérica.', 'Estimar la posición de un número entre dos puntos dados.', 'Sumar y restar números usando la recta numérica.', 'Identificar patrones en la recta numérica.'], correctIndex: 2, rationale: 'Respuesta correcta: C. Sumar y restar números usando la recta numérica involucra cálculos mentales rápidos y precisos.' },
+            { category: 'Matemáticas', question: '¿Cuál es la estrategia más efectiva para enseñar a los estudiantes sobre cuerpos geométricos como el cubo y la pirámide?', options: ['Leer definiciones de un libro de texto.', 'Usar imágenes estáticas en una presentación de diapositivas.', 'Crear modelos 3D con materiales reciclables.', 'Realizar un examen sobre las características de estos cuerpos.'], correctIndex: 2, rationale: 'Respuesta correcta: C. Crear modelos 3D permite a los estudiantes visualizar y manipular los cuerpos geométricos, facilitando un aprendizaje práctico.' },
+            { category: 'Matemáticas', question: 'Para enseñar unidades de medida como centímetro, decímetro y metro, ¿qué método sería más apropiado?', options: ['Dictar las conversiones de memoria.', 'Mostrar un video sobre el sistema métrico.', 'Usar una cinta métrica para medir objetos en el aula.', 'Realizar un examen sobre conversiones.'], correctIndex: 2, rationale: 'Respuesta correcta: C. Utilizar una cinta métrica para medir objetos reales en el aula permite aplicar directamente lo aprendido.' },
+            { category: 'Matemáticas', question: '¿Cuál es la mejor manera de enseñar a los estudiantes sobre medidas de capacidad, peso y volumen?', options: ['Dictar las fórmulas de conversión de unidades.', 'Realizar experimentos utilizando balanzas y medidas de líquidos.', 'Mostrar diapositivas con tablas de conversión.', 'Solicitar a los estudiantes que memoricen las unidades.'], correctIndex: 1, rationale: 'Respuesta correcta: B. Realizar experimentos que involucren medir líquidos y pesar objetos proporciona un contexto real para entender las diferencias entre volumen y peso.' },
+            { category: 'Matemáticas', question: '¿Enseñar unidades de medida como el centímetro y el metro, ¿qué competencia matemática se fortalece?', options: ['Competencia algebraica.', 'Competencia en probabilidad.', 'Competencia en medidas y estimación.', 'Competencia ética y ciudadana.'], correctIndex: 2, rationale: 'Respuesta correcta: C. Fortalece la competencia en medidas y estimación, ya que los estudiantes aprenden a aplicar y convertir medidas en contextos prácticos.' },
+            { category: 'Matemáticas', question: '¿Si un maestro enseña unidades de medida como el centímetro y el metro, ¿qué indicador lograran los alumnos?', options: ['Habilidad para convertir unidades de medida y estimar medidas en contextos reales.', 'Capacidad de los estudiantes para identificar, describir y manipular formas geométricas en tres dimensiones.', 'Capacidad para utilizar fórmulas de área y perímetro en la resolución de problemas prácticos.', 'Habilidad para medir y estimar líquidos y sólidos usando diferentes unidades de medida.'], correctIndex: 0, rationale: 'Respuesta correcta: A. El logro directo es la habilidad para convertir unidades de medida y estimar medidas en contextos reales.' },
+            { category: 'Matemáticas', question: '¿Enseñar sobre el dinero y presupuesto a través de juegos de rol, ¿qué competencia se desarrolla principalmente?', options: ['Competencia financiera y numérica.', 'Competencia en arte y diseño.', 'Competencia en habilidades motoras.', 'Competencia en ciencias sociales.'], correctIndex: 0, rationale: 'Respuesta correcta: A. Los juegos de rol que involucran dinero y presupuesto desarrollan la competencia financiera y numérica.' },
+            { category: 'Matemáticas', question: '¿Qué estrategia pedagógica es más adecuada para enseñar el cálculo del área y perímetro de triángulos y cuadriláteros?', options: ['Asignar problemas de cálculo para tarea.', 'Realizar demostraciones en el pizarrón sin participación estudiantil.', 'Utilizar software de geometría para simular problemas.', 'Realizar actividades prácticas donde los estudiantes dibujen y midan figuras.'], correctIndex: 3, rationale: 'Respuesta correcta: D. Las actividades prácticas promueven una comprensión activa y aplicada de cómo calcular áreas y perímetros.' },
+            { category: 'Matemáticas', question: '¿Qué competencia se fomenta al enseñar a los estudiantes a recolectar, organizar y analizar datos no agrupados usando tablas de conteo, pictogramas y gráficos de barras?', options: ['Competencia en expresión artística.', 'Competencia en historia y geografía.', 'Competencia en análisis y representación de datos.', 'Competencia en mecánica y física.'], correctIndex: 2, rationale: 'Respuesta correcta: C. Fomenta la competencia en análisis y representación de datos, mejorando su habilidad para comunicar información de manera efectiva.' },
+            { category: 'Matemáticas', question: '¿Qué indicador logran los estudiantes al aprender a recolectar, organizar y analizar datos no agrupados usando tablas de conteo, pictogramas y gráficos de barras?', options: ['Habilidad para aplicar conceptos de perímetro y área a problemas prácticos utilizando un modelo concreto como el geoplano.', 'Capacidad de los estudiantes para interpretar datos y representarlos visualmente de manera que facilite la comprensión y la toma de decisiones basada en datos.', 'Habilidad para planificar y administrar un presupuesto, y entender la relación entre ingresos, gastos y ahorro.', 'Habilidad para medir y estimar líquidos y sólidos usando diferentes unidades de medida.'], correctIndex: 1, rationale: 'Respuesta correcta: B. Capacidad de los estudiantes para interpretar datos y representarlos visualmente para facilitar la toma de decisiones basada en datos.' },
+
+            // --- LENGUA ESPAÑOLA (25 Preguntas) ---
+            { category: 'Lengua Española', question: '¿Cuál es el propósito de la estructura de apertura en una conversación?', options: ['Terminar la conversación.', 'Presentar el tema de discusión.', 'Resumir los puntos discutidos.', 'Confirmar la información.'], correctIndex: 1, rationale: 'Respuesta correcta: B. La apertura de una conversación tiene el propósito de presentar el tema de discusión, estableciendo el contexto.' },
+            { category: 'Lengua Española', question: '¿Qué caracteriza un turno de habla en una conversación?', options: ['Intercambio de gestos.', 'Una pausa prolongada.', 'Una persona hablando a la vez.', 'Diálogo simultáneo.'], correctIndex: 2, rationale: 'Respuesta correcta: C. Un turno de habla se caracteriza por una persona hablando a la vez, lo cual mantiene el orden en la conversación.' },
+            { category: 'Lengua Española', question: '¿En un acto de habla, ¿cuál es un ejemplo de agradecer?', options: ['"¿Puedo salir?"', '"Buenos días a todos."', '"Muchas gracias."', '"Adiós, nos vemos."'], correctIndex: 2, rationale: 'Respuesta correcta: C. "Muchas gracias" es el ejemplo clásico de un acto de habla que expresa agradecimiento explícito.' },
+            { category: 'Lengua Española', question: '¿Qué función cumple una carta de solicitud de permiso?', options: ['Narrar un evento.', 'Solicitar una acción o permiso específico.', 'Describir un lugar.', 'Argumentar una opinión.'], correctIndex: 1, rationale: 'Respuesta correcta: B. La función principal de una carta de solicitud de permiso es solicitar formalmente una acción o permiso.' },
+            { category: 'Lengua Española', question: '¿Qué tipo de oraciones predominan en una carta de solicitud de permiso?', options: ['Imperativas.', 'Exclamativas.', 'Enunciativas y desiderativas.', 'Interrogativas.'], correctIndex: 2, rationale: 'Respuesta correcta: C. Las oraciones enunciativas y desiderativas son comunes en cartas de solicitud de permiso, donde se expone una necesidad clara.' },
+            { category: 'Lengua Española', question: '¿Qué característica es esencial en el informe de lectura respecto a los verbos?', options: ['Uso predominante de verbos en futuro.', 'Uso de verbos en pasado, presente y futuro.', 'Predominio del modo subjuntivo.', 'Uso exclusivo de verbos en infinitivo.'], correctIndex: 1, rationale: 'Respuesta correcta: B. En un informe de lectura es esencial el uso de verbos en pasado, presente y futuro para describir adecuadamente la obra.' },
+            { category: 'Lengua Española', question: '¿Cuál es el propósito de las viñetas en una historieta?', options: ['Describir detalladamente el contexto.', 'Narrar visualmente la historia.', 'Presentar los diálogos internos.', 'Ofrecer un resumen del texto.'], correctIndex: 1, rationale: 'Respuesta correcta: B. Las viñetas en una historieta sirven para narrar visualmente la historia utilizando secuencias de imágenes.' },
+            { category: 'Lengua Española', question: '¿En una historieta, ¿qué indican generalmente los globos de pensamiento?', options: ['Gritos.', 'Sonidos ambientales.', 'Pensamientos internos de los personajes.', 'Diálogos entre personajes.'], correctIndex: 2, rationale: 'Respuesta correcta: C. Los globos de pensamiento típicamente contienen los pensamientos internos de los personajes, no expresados en voz alta.' },
+            { category: 'Lengua Española', question: '¿Cuál es la función principal de una autobiografía?', options: ['Dar instrucciones.', 'Narrar la vida de otra persona.', 'Relatar la vida del autor desde una perspectiva personal.', 'Describir lugares y eventos sin conexión personal.'], correctIndex: 2, rationale: 'Respuesta correcta: C. Una autobiografía tiene la función de relatar la vida del autor, proporcionando una perspectiva personal sobre sus experiencias.' },
+            { category: 'Lengua Española', question: '¿En una autobiografía, ¿qué estructura es comúnmente utilizada?', options: ['Título, materiales y procedimiento.', 'Introducción, desarrollo y conclusión.', 'Hipótesis y experimentación.', 'Análisis y resultados.'], correctIndex: 1, rationale: 'Respuesta correcta: B. La estructura típica de una autobiografía incluye una introducción, un desarrollo de los eventos principales y una conclusión.' },
+            { category: 'Lengua Española', question: '¿En un instructivo, ¿qué forma verbal se utiliza principalmente?', options: ['Imperativo.', 'Pasado.', 'Futuro.', 'Presente.'], correctIndex: 0, rationale: 'Respuesta correcta: A. Los verbos en imperativo son típicos en instructivos para indicar acciones o pasos a seguir de forma clara.' },
+            { category: 'Lengua Española', question: '¿Qué persona gramatical se utiliza en un instructivo?', options: ['Tercera persona del singular.', 'Primera persona del plural.', 'Segunda persona del singular.', 'Primera persona del singular.'], correctIndex: 2, rationale: 'Respuesta correcta: C. Los instructivos suelen utilizar la segunda persona del singular para dirigirse directamente al lector.' },
+            { category: 'Lengua Española', question: '¿Qué tipo de adjetivos es más probable que se utilice en una autobiografía?', options: ['Adjetivos posesivos.', 'Adjetivos demostrativos.', 'Adjetivos descriptivos.', 'Adjetivos indefinidos.'], correctIndex: 2, rationale: 'Respuesta correcta: C. Los adjetivos descriptivos son comunes en autobiografías para añadir detalle y profundidad a las narrativas personales.' },
+            { category: 'Lengua Española', question: '¿Cuál es un signo de puntuación esencial en ambos, autobiografías e instructivos?', options: ['Punto y seguido.', 'Punto y coma.', 'Comillas.', 'Paréntesis.'], correctIndex: 0, rationale: 'Respuesta correcta: A. El punto y seguido es esencial en ambos tipos de texto para separar oraciones dentro de un párrafo.' },
+            { category: 'Lengua Española', question: '¿Cuál es la función principal de una oda?', options: ['Criticar eventos sociales.', 'Instruir sobre un procedimiento.', 'Celebrar o alabar a una persona, objeto o evento.', 'Narrar eventos históricos.'], correctIndex: 2, rationale: 'Respuesta correcta: C. La función de una oda es celebrar o alabar a una persona, objeto o evento, expresando admiración y respeto.' },
+            { category: 'Lengua Española', question: '¿Cuál es la mejor estrategia para que los estudiantes comprendan la estructura de una anécdota?', options: ['Leer una serie de anécdotas sin discutir.', 'Escribir anécdotas sin un modelo claro.', 'Analizar una anécdota en clase, identificando sus partes.'], correctIndex: 2, rationale: 'Respuesta correcta: C. Analizar una anécdota en clase ayudará a los estudiantes a identificar y entender su estructura de forma práctica.' },
+            { category: 'Lengua Española', question: '¿En la enseñanza de una carta de excusa, ¿qué competencia desarrollarán los estudiantes al aprender a utilizar fórmulas de cortesía?', options: ['Habilidad para debatir.', 'Capacidad de expresión y respeto en la comunicación formal.', 'Comprensión de textos literarios.', 'Resolución de ecuaciones matemáticas.'], correctIndex: 1, rationale: 'Respuesta correcta: B. Aprender a utilizar fórmulas de cortesía en cartas de excusa fomenta la capacidad de expresión y respeto en la comunicación formal.' },
+            { category: 'Lengua Española', question: '¿Qué actividad ayuda a los estudiantes a entender mejor los verbos usados en los informes de lectura?', options: ['Redactar un informe usando solo verbos en futuro.', 'Corregir un párrafo con errores verbales en clase.', 'Memorizar una lista de verbos comunes en informes.', 'Crear un informe de lectura utilizando verbos en presente y pasado.'], correctIndex: 3, rationale: 'Respuesta correcta: D. Crear un informe de lectura utilizando verbos en presente y pasado permite a los estudiantes aplicar y entender su uso en contexto.' },
+            { category: 'Lengua Española', question: '¿Cuál estrategia es efectiva para enseñar los componentes de un anuncio a estudiantes de primaria?', options: ['Discutir solo la teoría de los anuncios sin ejemplos.', 'Analizar anuncios reales y señalar sus componentes.', 'Leer un capítulo de un libro sobre anuncios sin discusión.', 'Escribir un ensayo sobre anuncios sin ayuda visual.'], correctIndex: 1, rationale: 'Respuesta correcta: B. Analizar anuncios reales permite a los estudiantes identificar y comprender sus componentes de manera práctica.' },
+            { category: 'Lengua Española', question: '¿Cómo puede un maestro fomentar la comprensión de la estructura narrativa del cuento en sus estudiantes?', options: ['Haciendo que los estudiantes lean cuentos en silencio.', 'Pidiendo a los estudiantes que memoricen los nombres de diferentes cuentos.', 'Creando un mapa de la estructura narrativa de un cuento en clase.', 'Evitando discutir sobre los cuentos después de leerlos.'], correctIndex: 2, rationale: 'Respuesta correcta: C. Crear un mapa de la estructura narrativa de un cuento ayuda a los estudiantes a visualizar y entender mejor la organización de los elementos.' },
+            { category: 'Lengua Española', question: '¿Qué actividad ayuda a los estudiantes a desarrollar habilidades para usar adecuadamente los adverbios de lugar y tiempo en una anécdota?', options: ['Escribir una lista de adverbios en la pizarra.', 'Practicar oralmente con ejemplos en clase.', 'Usar los adverbios en un ejercicio de completar.', 'Observar al maestro usar adverbios sin participación.'], correctIndex: 2, rationale: 'Respuesta correcta: C. Usar los adverbios en un ejercicio de completar ayuda a aprender su aplicación correcta en contexto, mejorando la escritura.' },
+            { category: 'Lengua Española', question: '¿En el contexto de enseñanza de cartas de excusa, ¿qué indicaría que los estudiantes han alcanzado la competencia en el uso de conectores causales?', options: ['Pueden nombrar varios conectores causales.', 'Usan correctamente conectores causales en sus propias cartas.', 'Solo reconocen conectores causales en textos del maestro.', 'Escriben una carta sin ningún conector.'], correctIndex: 1, rationale: 'Respuesta correcta: B. Usar correctamente conectores causales en sus propias cartas demuestra que los estudiantes pueden aplicarlos de manera autónoma.' },
+            { category: 'Lengua Española', question: '¿Qué estrategia sería más efectiva para enseñar el uso de signos de puntuación en un informe de lectura?', options: ['Leer sobre signos de puntuación sin practicarlos.', 'Practicar la puntuación mediante la redacción de informes.', 'Evitar correcciones para no desmotivar a los estudiantes.', 'Hacer que los estudiantes solo copien informes ya hechos.'], correctIndex: 1, rationale: 'Respuesta correcta: B. Practicar la puntuación mediante la redacción de informes permite a los estudiantes aplicar lo aprendido y mejorar de manera efectiva.' },
+            { category: 'Lengua Española', question: '¿Cómo puede un maestro demostrar el uso de oraciones imperativas en el contexto de un anuncio?', options: ['Explicando la teoría de las oraciones imperativas sin ejemplos.', 'Creando un anuncio en clase donde los estudiantes usen oraciones imperativas.', 'Pidiendo a los estudiantes que solo lean anuncios sin analizarlos.', 'Mostrando anuncios sin texto.'], correctIndex: 1, rationale: 'Respuesta correcta: B. Crear un anuncio en clase donde se usen oraciones imperativas fomenta la comprensión práctica en un contexto real.' },
+            { category: 'Lengua Española', question: '¿Qué competencia los estudiantes desarrollan al escribir anécdotas basadas en eventos históricos?', options: ['Uso de fórmulas matemáticas complejas.', 'Aplicación de teorías físicas.', 'Capacidad de narrar eventos en una secuencia lógica y emocional.', 'Habilidades de dibujo técnico.'], correctIndex: 2, rationale: 'Respuesta correcta: C. Desarrolla la capacidad de narrar eventos en una secuencia lógica y emocional, conectando lo personal con lo histórico.' },
+
+            // --- CIENCIAS SOCIALES (25 Preguntas) ---
+            { category: 'Ciencias Sociales', question: '¿Qué estrategia debería implementar el maestro para abordar la diversidad de estilos y niveles en una clase de 6º grado de Ciencias Sociales de manera efectiva?', options: ['Utilizar un enfoque de enseñanza tradicional con lecturas y exámenes estandarizados para mantener la uniformidad.', 'Implementar estaciones de aprendizaje rotativas que permitan a los estudiantes interactuar con el material de diferentes maneras (visual, auditiva, kinestésica).', 'Dividir la clase en grupos de rendimiento similar y asignar tareas adaptadas al nivel de cada grupo.', 'Centrarse exclusivamente en actividades de grupo para fomentar la colaboración y el aprendizaje entre pares.'], correctIndex: 1, rationale: 'Respuesta correcta: B. Las estaciones rotativas permiten abarcar los diferentes canales sensoriales y ritmos de aprendizaje.' },
+            { category: 'Ciencias Sociales', question: '¿Cuál de las siguientes actividades ayudaría más a los estudiantes a comprender la vida y cultura de los primeros habitantes de la isla de Santo Domingo: ciguayos, macorixes y taínos?', options: ['Leer un texto en clase sobre cada grupo indígena.', 'Crear una representación artística de la vida cotidiana de estos grupos.', 'Realizar un juego de rol donde los estudiantes actúan como miembros de estos grupos.', 'Ver un documental sobre la historia de la isla.'], correctIndex: 2, rationale: 'Respuesta correcta: C. El juego de rol permite experimentar de manera activa y empática la vida de los primeros pobladores.' },
+            { category: 'Ciencias Sociales', question: '¿Cuál actividad ayudaría a los estudiantes a entender mejor los impactos de la conquista tras la llegada de los colonizadores españoles a la isla?', options: ['Dibujar un mapa de los viajes de los conquistadores.', 'Debatir sobre las consecuencias de la conquista para los pueblos indígenas.', 'Escribir una carta imaginaria de un conquistador a su familia en España.', 'Construir un diorama de un encuentro entre indígenas y conquistadores.'], correctIndex: 1, rationale: 'Respuesta correcta: B. El debate fomenta el pensamiento crítico y permite articular diversas perspectivas sobre las repercusiones a largo plazo.' },
+            { category: 'Ciencias Sociales', question: '¿Qué actividad sería más efectiva para enseñar sobre las formas de resistencia de los indígenas y africanos durante la colonización (alzamientos, cimarronadas)?', options: ['Crear un cómic que ilustre una historia de resistencia.', 'Montar una pequeña obra de teatro sobre un evento de resistencia.', 'Hacer una línea de tiempo con los principales eventos de resistencia.', 'Escribir un ensayo sobre la importancia de la resistencia.'], correctIndex: 1, rationale: 'Respuesta correcta: B. Una representación teatral promueve la empatía y ayuda a visualizar los conceptos de justicia de manera interactiva.' },
+            { category: 'Ciencias Sociales', question: '¿Qué actividad ayudaría más a los estudiantes a entender el impacto del monopolio comercial español, el contrabando y la piratería en el Caribe durante los siglos XVII y XVIII?', options: ['Crear un mapa de rutas comerciales y zonas de piratería.', 'Simulación de un mercado del siglo XVII, con roles de comerciantes, contrabandistas y piratas.', 'Ver un documental sobre la economía del Caribe en la época colonial.', 'Debate sobre las implicaciones éticas del contrabando y la piratería.'], correctIndex: 1, rationale: 'Respuesta correcta: B. La simulación permite experimentar directamente los roles comerciales e institucionales y comprender su impacto cotidiano.' },
+            { category: 'Ciencias Sociales', question: '¿Qué estrategia permitiría a los estudiantes comprender mejor la Independencia de Haití y su impacto en la región?', options: ['Simulación de los eventos que llevaron a la independencia de Haití.', 'Creación de un póster cronológico de la ocupación francesa hasta la independencia.', 'Escritura de diarios personales desde la perspectiva de los haitianos involucrados en la lucha.', 'Exposición grupal sobre las figuras clave en la Independencia de Haití.'], correctIndex: 0, rationale: 'Respuesta correcta: A. Simular los hitos históricos clave promueve un aprendizaje inmersivo sobre los desafíos de esta revolución caribeña.' },
+            { category: 'Ciencias Sociales', question: '¿Qué actividad ayudaría más a los estudiantes a entender las transiciones políticas como la entrega a Francia, la vuelta a la colonia española y la independencia efímera?', options: ['Leer un artículo sobre la historia política del siglo XIX.', 'Crear una línea de tiempo interactiva de los eventos clave.', 'Dibujar mapas políticos que muestren los cambios territoriales.', 'Ver un documental sobre la historia del Caribe.'], correctIndex: 1, rationale: 'Respuesta correcta: B. La línea de tiempo interactiva facilita la comprensión secuencial y cronológica de estos complejos eventos políticos.' },
+            { category: 'Ciencias Sociales', question: '¿Es un contenido procedimental de área de ciencias sociales?', options: ['Realización de diálogo problematizado sobre las acciones que tomó el gobernador francés durante la ocupación de Francia.', 'Entrega a Francia, vuelta a la colonia española, reconquista e independencia efímera.', 'Actitud crítica en el análisis de acontecimientos de 1800-1921.', 'Elabora proyecto creativo donde muestre los elementos de la geografía física, la ubicación y los continentes, utilizando diferentes recursos e información de diversas fuentes.'], correctIndex: 0, rationale: 'Respuesta correcta: A. Presenta un sustantivo derivado de acción que detalla lo que el estudiante "hará" de forma procedimental paso a paso.' },
+            { category: 'Ciencias Sociales', question: '¿Es un indicador del Área de Ciencias Sociales?', options: ['Elabora análisis críticos en sus producciones y monografías sobre la historia como ciencia, identificando las etapas que la componen y los procesos históricos relevantes.', 'Situaciones cotidianas que ponen en riesgo su seguridad y su salud.', 'Valoración de acciones que fomenten relaciones democráticas.', 'Realización de simulaciones de consulta y votaciones en la escuela, en la solución de problemas de su comunidad.'], correctIndex: 0, rationale: 'Respuesta correcta: A. Los indicadores inician con un verbo en presente de la tercera persona ("Elabora") describiendo una meta alcanzada verificable.' },
+            { category: 'Ciencias Sociales', question: '¿El comportamiento de los docentes tiene enorme influencia formativa; por tanto, necesitan asumir una conducta que demuestre habilidades sociales, especialmente:', options: ['Autorregulación de sus emociones, solución de problemas y comunicación.', 'Crear un ambiente en el aula que genere satisfacción y bienestar.', 'Interesarse por los problemas de los demás dentro y fuera del aula.', 'Mostrar interés por su trabajo y el progreso de sus estudiantes.'], correctIndex: 0, rationale: 'Respuesta correcta: A. La autorregulación, la resolución de conflictos y la comunicación asertiva componen el núcleo de la conducta docente ideal.' },
+            { category: 'Ciencias Sociales', question: '¿Qué actividad ayudaría a los estudiantes a analizar críticamente los eventos de la Anexión a España y la Guerra de Restauración?', options: ['Memorizar las fechas de la Anexión y Restauración.', 'Crear un mapa conceptual que vincule los eventos previos y posteriores a la Anexión.', 'Escribir un párrafo sobre cómo se sintieron los dominicanos durante la Restauración.', 'Dibujar un póster de los líderes importantes de la época.'], correctIndex: 1, rationale: 'Respuesta correcta: B. El mapa conceptual fomenta el análisis relacional y la comprensión de causas y consecuencias estructurales.' },
+            { category: 'Ciencias Sociales', question: '¿Qué estrategia permitiría mejor a los estudiantes comprender el impacto de las dictaduras y el caudillismo en los gobiernos rojos y azules?', options: ['Listar todos los presidentes durante estos periodos.', 'Analizar historias orales o testimonios de personas que vivieron en esa época.', 'Colorear un mapa de la República Dominicana de esos tiempos.', 'Aprender la letra de un himno nacional de la época.'], correctIndex: 1, rationale: 'Respuesta correcta: B. Analizar fuentes orales primarias aporta una perspectiva profunda del impacto real sobre los ciudadanos comunes.' },
+            { category: 'Ciencias Sociales', question: '¿Qué actividad ayuda a los estudiantes a entender mejor las dinámicas de la primera intervención de Estados Unidos en la República Dominicana (1916)?', options: ['Crear una línea de tiempo con los eventos principales de la intervención.', 'Escribir un ensayo sobre las razones de Estados Unidos para la intervención.', 'Participar en una simulación de las negociaciones entre los dos países.', 'Ver un documental sobre la intervención sin discusión posterior.'], correctIndex: 2, rationale: 'Respuesta correcta: C. Participar en una simulación recrea las tensiones y motivaciones internacionales de manera interactiva y envolvente.' },
+            { category: 'Ciencias Sociales', question: '¿Qué método sería más efectivo para evaluar el impacto social de las políticas de Balaguer durante los doce años?', options: ['Comparar fotos de la República Dominicana antes y después de su mandato.', 'Investigar y presentar sobre las políticas específicas implementadas por Balaguer.', 'Leer y discutir un libro sobre la vida de Balaguer.', 'Realizar un juego de roles sobre decisiones políticas clave tomadas por Balaguer.'], correctIndex: 1, rationale: 'Respuesta correcta: B. Evaluar e investigar políticas concretas y presentarlas fomenta el análisis y el pensamiento crítico profundo.' },
+            { category: 'Ciencias Sociales', question: '¿Si un docente está trabajando el tema de los deberes y derechos de los ciudadanos que competencia fundamental desarrollaran los estudiantes?', options: ['Competencia Ambiental y de la salud', 'Competencia Comunicativa', 'Competencia Científica y tecnológica', 'Competencia Ética y ciudadana'], correctIndex: 3, rationale: 'Respuesta correcta: D. El estudio de los derechos constitucionales y normas sociales desarrolla por definición la competencia ética y ciudadana.' },
+            { category: 'Ciencias Sociales', question: '¿Cuál es el objetivo principal de la Geografía como ciencia?', options: ['Estudiar las culturas antiguas', 'Analizar fenómenos físicos solamente', 'Entender la distribución y las interacciones de los fenómenos físicos y humanos en la Tierra', 'Predecir cambios climáticos futuros'], correctIndex: 2, rationale: 'Respuesta correcta: C. La geografía busca comprender la distribución y la interdependencia mutua entre procesos humanos y físicos en el planeta.' },
+            { category: 'Ciencias Sociales', question: '¿Qué es el espacio geográfico?', options: ['Una región definida únicamente por su geología', 'La distancia entre dos puntos en el mapa', 'El área donde interactúan los procesos naturales y humanos', 'Un concepto usado solo en la geografía física'], correctIndex: 2, rationale: 'Respuesta correcta: C. Se concibe como la zona espacial dinámica donde coexisten y se modifican las actividades humanas y naturales.' },
+            { category: 'Ciencias Sociales', question: '¿Qué continente se caracteriza por tener una alta diversidad cultural y una gran cantidad de recursos naturales?', options: ['Antártida', 'Europa', 'África', 'Oceanía'], correctIndex: 2, rationale: 'Respuesta correcta: C. África es ampliamente reconocida a nivel global por su inmensa riqueza mineral, de recursos y pluralidad cultural.' },
+            { category: 'Ciencias Sociales', question: '¿Cuál fue principal mecanismo de que se valieron los europeos para someter a la población nativa americana y dominar sus territorios?', options: ['Imposición del pago de diversos tributos a los aborígenes americanos.', 'La inyección de dinero a las colonias y el desarrollo del monopolio comercial.', 'La cristianización y enseñanza del idioma español a los nativos americanos.', 'Instalación de varias instituciones de control en América y la metrópolis.'], correctIndex: 0, rationale: 'Respuesta correcta: A. La imposición coercitiva de tributos obligatorios desestructuró el tejido nativo asegurando el dominio del territorio.' },
+            { category: 'Ciencias Sociales', question: '¿Qué país europeo es conocido por su diversidad de climas debido a su vasta extensión longitudinal y latitudinal?', options: ['Portugal', 'Suiza', 'Rusia', 'Italia'], correctIndex: 2, rationale: 'Respuesta correcta: C. Dada su monumental escala territorial, Rusia abarca múltiples zonas que van desde climas árticos hasta templados.' },
+            { category: 'Ciencias Sociales', question: '¿Qué evento marcó el comienzo de la Edad Media en Europa?', options: ['La caída de Constantinopla', 'La coronación de Carlomagno', 'El descubrimiento de América', 'La caída del Imperio Romano de Occidente'], correctIndex: 3, rationale: 'Respuesta correcta: D. La caída del Imperio Romano de Occidente en 476 d.C. marca el inicio formal de la Edad Media en Europa.' },
+            { category: 'Ciencias Sociales', question: '¿Cuál fue una consecuencia importante de las revoluciones en América?', options: ['El fin de la esclavitud en Europa', 'La independencia de varias colonias americanas', 'El establecimiento de la monarquía en América', 'El fortalecimiento del control europeo sobre América'], correctIndex: 1, rationale: 'Respuesta correcta: B. Las gestas libertarias rompieron el dominio metropolitano logrando la creación de repúblicas independientes.' },
+            { category: 'Ciencias Sociales', question: '¿Cuál fue un factor clave en la caída de las civilizaciones europeas antiguas como Grecia y Roma?', options: ['Invasiones bárbaras', 'Desastres naturales', 'Falta de recursos naturales', 'Epidemias'], correctIndex: 0, rationale: 'Respuesta correcta: A. Las oleadas invasoras desestabilizaron las estructuras administrativas y militares romanas provocando su colapso.' },
+            { category: 'Ciencias Sociales', question: '¿Qué impulsó el desarrollo del capitalismo desde el siglo XVI?', options: ['La abolición del feudalismo', 'El descubrimiento de América', 'El fin de las monarquías europeas', 'La revolución industrial'], correctIndex: 1, rationale: 'Respuesta correcta: B. La afluencia de riquezas coloniales y el tráfico mercantil atlántico catalizaron la acumulación primaria de capital.' },
+            { category: 'Ciencias Sociales', question: '¿Cómo impactó la crisis de 1929 a nivel mundial?', options: ['Fomentó el desarrollo tecnológico', 'Generó políticas de aislamiento económico', 'Fortaleció las economías europeas', 'Causó una gran depresión económica global'], correctIndex: 3, rationale: 'Respuesta correcta: D. Desató la Gran Depresión mundial, afectando profundamente el empleo y las finanzas internacionales.' },
+
+            // --- CIENCIAS NATURALES (25 Preguntas) ---
+            { category: 'Ciencias Naturales', question: '¿Cuál es la estructura celular presente tanto en plantas como en animales?', options: ['Cloroplasto', 'Pared celular', 'Núcleo', 'Vacuola'], correctIndex: 2, rationale: 'Respuesta correcta: C. El núcleo almacena el material genético de la célula y rige sus funciones vitales en ambos reinos eucariotas.' },
+            { category: 'Ciencias Naturales', question: '¿Qué proceso es fundamental para la producción de energía en los productores de un ecosistema?', options: ['Respiración celular', 'Descomposición', 'Fotosíntesis', 'Consumo de nutrientes'], correctIndex: 2, rationale: 'Respuesta correcta: C. Mediante la fotosíntesis las plantas transforman agua, CO2 y luz en carbohidratos, proveyendo energía al ecosistema.' },
+            { category: 'Ciencias Naturales', question: '¿Cuál es una forma efectiva de prevenir enfermedades transmitidas por vectores?', options: ['Lavarse las manos frecuentemente', 'Usar repelente de insectos', 'Tomar suplementos vitamínicos', 'Consumir alimentos orgánicos'], correctIndex: 1, rationale: 'Respuesta correcta: B. El repelente y la eliminación de reservorios de agua frena el contacto directo con insectos transmisores.' },
+            { category: 'Ciencias Naturales', question: '¿Qué fenómeno ocurre cuando la luz cambia de dirección al pasar de un medio a otro (por ejemplo, del aire al vidrio)?', options: ['Refracción', 'Difracción', 'Reflexión', 'Absorción'], correctIndex: 0, rationale: 'Respuesta correcta: A. La refracción causa el cambio angular de la trayectoria lumínica al variar la densidad del medio material.' },
+            { category: 'Ciencias Naturales', question: '¿Qué forma de energía se genera a partir de la conversión de la energía solar por medio de paneles solares?', options: ['Energía térmica', 'Energía cinética', 'Energía química', 'Energía eléctrica'], correctIndex: 3, rationale: 'Respuesta correcta: D. Las celdas convierten los fotones del sol en una corriente de energía eléctrica directa aprovechable.' },
+            { category: 'Ciencias Naturales', question: '¿Cuál de los siguientes es un ejemplo de una mezcla homogénea?', options: ['Ensalada de frutas', 'Leche con chocolate', 'Granito', 'Agua y aceite'], correctIndex: 1, rationale: 'Respuesta correcta: B. Los componentes de la leche con chocolate se dispersan de manera uniforme imposibilitando distinguirlos individualmente.' },
+            { category: 'Ciencias Naturales', question: '¿Cuál de los siguientes es un ejemplo de movimiento en línea recta?', options: ['El movimiento de un balón de fútbol durante un partido', 'El giro de un trompo', 'El vuelo de un avión', 'La propagación de la luz'], correctIndex: 3, rationale: 'Respuesta correcta: D. La luz avanza de forma intrínseca en línea recta en medios uniformes partiendo de su foco de emisión.' },
+            { category: 'Ciencias Naturales', question: '¿Qué tipo de mecanismo de transmisión de movimiento es una palanca?', options: ['Mecanismo de polea', 'Mecanismo de rueda', 'Mecanismo de palanca', 'Mecanismo de tornillo sin fin'], correctIndex: 2, rationale: 'Respuesta correcta: C. La palanca constituye un sistema mecánico simple de palanca que multiplica la fuerza sobre un eje.' },
+            { category: 'Ciencias Naturales', question: '¿Qué instrumento médico se utiliza para obtener imágenes internas del cuerpo utilizando rayos X?', options: ['Placa de rayos X', 'Sonografía', 'Tomografía computarizada', 'Endoscopio'], correctIndex: 0, rationale: 'Respuesta correcta: A. Las placas registran la absorción diferencial de la radiación ionizante para visualizar estructuras óseas.' },
+            { category: 'Ciencias Naturales', question: '¿Cuál es la velocidad de la luz en el vacío?', options: ['300,000 km/s', '150,000 km/s', '500,000 km/s', '1,000,000 km/s'], correctIndex: 0, rationale: 'Respuesta correcta: A. La velocidad de la luz en el vacío es de aproximadamente 300,000 km/s, constituyendo una constante universal.' },
+            { category: 'Ciencias Naturales', question: '¿Durante una clase sobre la formación del planeta Tierra, qué actividad es más adecuada para explicar los procesos de acreción?', options: ['Usar plastilina para modelar cómo pequeñas partículas se unen para formar un planeta más grande.', 'Ver un video corto animado que ilustre cómo el polvo y las rocas en el espacio se agrupan para formar planetas.', 'Dibujar en el pizarrón el proceso de formación planetaria, mientras los estudiantes participan señalando los cambios.', 'Escribir juntos en la pizarra una historia corta sobre un viaje por el espacio observando la formación de planetas.'], correctIndex: 1, rationale: 'Respuesta correcta: B. Los recursos animados interactivos resultan sumamente didácticos para ilustrar la acreción cósmica abstracta.' },
+            { category: 'Ciencias Naturales', question: '¿Un maestro desea explicar cómo la rotación de la Tierra en su eje provoca la alternancia entre el día y la noche. ¿Qué actividad es la indicada?', options: ['Utilizar una linterna y un globo terráqueo para simular el sol y la Tierra, mostrando cómo la luz solo ilumina una parte del globo a la vez.', 'Mostrar un video educativo que explique la rotación de la Tierra y sus efectos sobre el día y la noche.', 'Pedir a los estudiantes que dibujen cómo creen que la Tierra se ve desde el espacio durante el día y la noche.', 'Organizar una actividad donde los estudiantes representen la Tierra y uno de ellos con una linterna haga de sol, girando alrededor.'], correctIndex: 0, rationale: 'Respuesta correcta: A. La maqueta tangible con foco direccional visibiliza empíricamente el fenómeno lumínico orbital terrestre.' },
+            { category: 'Ciencias Naturales', question: '¿Cuál estrategia consideras más efectiva para enseñar a los estudiantes sobre la conexión entre los seres vivos actuales y los fósiles?', options: ['Crear dibujos de animales actuales y compararlos con imágenes de fósiles para ver similitudes y diferencias.', 'Hacer una excursión virtual a un museo de historia natural donde puedan ver fósiles y aprender sobre ellos.', 'Organizar una actividad de "excavación de fósiles" en el aula utilizando réplicas de fósiles enterradas en arena.', 'Escuchar un cuento sobre un paleontólogo que descubre fósiles y explica su importancia.'], correctIndex: 2, rationale: 'Respuesta correcta: C. La excavación simulada es idónea para infantes al combinar juego, manipulación motora y análisis científico directo.' },
+            { category: 'Ciencias Naturales', question: '¿Qué actividad es la indicada para evidenciar cómo las células procesan azúcares para la obtención de energía (respiración celular)?', options: ['Experimento con levadura para observar la producción de CO2.', 'Disección de una planta para identificar partes que almacenan almidón.', 'Uso de modelos 3D para mostrar estructuras celulares.', 'Análisis de dieta y cálculo de calorías consumidas.'], correctIndex: 0, rationale: 'Respuesta correcta: A. El desprendimiento de CO2 de las levaduras fermentando azúcares demuestra de forma fáctica la liberación de desechos de la respiración celular.' },
+            { category: 'Ciencias Naturales', question: '¿Qué actividad es más conveniente para lograr las competencias relativas a la importancia de las áreas protegidas?', options: ['Crear carteles sobre diferentes áreas protegidas y sus beneficios para el ecosistema.', 'Visitar virtualmente un parque nacional y observar la biodiversidad y las medidas de conservación.', 'Escribir ensayos sobre cómo los estudiantes pueden contribuir a la protección del medio ambiente.', 'Hacer un debate sobre los pros y los contras de las áreas protegidas.'], correctIndex: 1, rationale: 'Respuesta correcta: B. La inmersión virtual en santuarios de la naturaleza promueve el análisis directo de la conservación biológica.' },
+            { category: 'Ciencias Naturales', question: '¿Al explicar a los alumnos cómo las bacterias infectocontagiosas provocan patologías, qué competencia fundamental se desarrolla?', options: ['Ética y Ciudadana', 'Ambiental y de la salud', 'Científica Tecnológica', 'Competencia Comunicativa'], correctIndex: 1, rationale: 'Respuesta correcta: B. El estudio preventivo e higiene frena contagios vinculándose directamente a la competencia ambiental y de salud.' },
+            { category: 'Ciencias Naturales', question: '¿Qué actividad es la más idónea para empezar a trabajar pedagógicamente el tema de la fecundación humana?', options: ['Usar modelos anatómicos para mostrar cómo ocurre la fecundación.', 'Ver un video animado que ilustre el proceso de fecundación desde la unión del espermatozoide y el óvulo hasta el desarrollo del embrión.', 'Dibujar en el pizarrón el sistema reproductivo y explicar cada parte durante la lección.', 'Organizar una discusión en clase sobre los cambios del cuerpo durante la pubertad.'], correctIndex: 1, rationale: 'Respuesta correcta: B. El material gráfico secuencial describe el proceso biológico con rigurosidad y naturalidad adaptada.' },
+            { category: 'Ciencias Naturales', question: '¿Cuál es la estrategia más apropiada para enseñar los tipos de cambios físicos y químicos en la materia?', options: ['Realizar un experimento en clase que demuestre la sublimación del yodo.', 'Leer y discutir un artículo sobre los distintos estados de la materia.', 'Observar y registrar en un diario los cambios físicos diarios en el ambiente.', 'Hacer un cuestionario sobre las definiciones de cambios físicos y químicos.'], correctIndex: 0, rationale: 'Respuesta correcta: A. Constar la sublimación directa provee una experiencia de aprendizaje eminentemente práctica y visual.' },
+            { category: 'Ciencias Naturales', question: '¿Cuál actividad es la más conveniente para que los alumnos asimilen el principio de transformación de energía?', options: ['Construir un pequeño molino de viento para demostrar la transformación de energía cinética en eléctrica.', 'Leer un libro de texto sobre diferentes formas de energía y sus transformaciones.', 'Discutir en grupos cómo la energía solar se transforma en energía eléctrica.', 'Ver un documental sobre la producción de energía en plantas hidroeléctricas.'], correctIndex: 0, rationale: 'Respuesta correcta: A. Construir prototipos funcionales asienta la ley de conservación energética mediante la observación empírica.' },
+            { category: 'Ciencias Naturales', question: '¿Si un maestro lleva a los alumnos al patio a respirar aire libre analizando las sensaciones pulmonares, qué estrategia usó?', options: ['Inserción de maestros y alumnos en el entorno', 'Pensamiento lógico creativo y critico', 'Socialización centrada en actividades grupales', 'Debate'], correctIndex: 0, rationale: 'Respuesta correcta: A. Experimentar la realidad biológica trasladando el aula al medio escolar constituye la estrategia de inserción en el entorno.' },
+            { category: 'Ciencias Naturales', question: 'Según el principio de Pascal, un pistón hidráulico tiene un área pequeña de 2 cm² y una grande de 40 cm². ¿Qué fuerza se aplica en el pistón pequeño para alzar una carga de 400 N?', options: ['20 N', '10 N', '40 N', '5 N'], correctIndex: 0, rationale: 'Respuesta correcta: A. Siguiendo F1/A1 = F2/A2: F1 = (400 N * 2 cm²) / 40 cm² = 20 N.' },
+            { category: 'Ciencias Naturales', question: '¿Cuál de los siguientes enunciados se clasifica estrictamente como un contenido conceptual dentro del currículo del área?', options: ['El Sistema Solar', 'Análisis, discusión (comparación, clasificación, descripción) sobre la composición y estructura de la atmósfera del Sol, así como el ciclo de las estrellas. Expresión por medio de dibujos.', 'Valoración de los riesgos que podrían presentar eventos que afecten a la tierra', 'Infiere, siendo creativo en sus ideas, sobre el efecto de la fuerza gravitacional sobre la Tierra según su localización a más cerca o lejana al Sol, argumentando sobre el impacto que tendría en la vida y en la apariencia del Planeta.'], correctIndex: 0, rationale: 'Respuesta correcta: A. "El Sistema Solar" enuncia un contenido teórico declarativo delimitado sin implicar acciones o indicadores directos.' },
+            { category: 'Ciencias Naturales', question: '¿Es una competencia específica del área de Ciencia Naturales?', options: ['Ofrece explicaciones científicas y tecnológicas a partir de analizar, evaluar y crear preguntas o hipótesis de observaciones, medición, modelos y experimentación de fenómenos naturales en contexto próximo o experimentado o modelado en ciencias de la vida, físicas, de la tierra y el universo.', 'Tejidos, órganos y sistemas de órganos (sistema circulatorio, endocrino, inmunológico, excretor, respiratorio, digestivo).', 'Ética y Ciudadana; Desarrollo Personal y Espiritual; Ambiental y de la Salud', 'Demostración de objetividad, creatividad, curiosidad en el uso del lenguaje científico en sus intervenciones orales y en sus trabajos escritos.'], correctIndex: 0, rationale: 'Respuesta correcta: A. Esta declaración define una de las competencias específicas oficiales del área establecidas directamente en el currículo.' },
+            { category: 'Ciencias Naturales', question: '¿Qué experimento podría realizar para ilustrar de forma unificada las tres fases de la materia utilizando agua?', options: ['Calentar y congelar agua mientras mide la temperatura.', 'Comparar la densidad del agua, hielo y vapor.', 'Observar la condensación del vapor en un espejo frío.', 'Todas las anteriores.'], correctIndex: 3, rationale: 'Respuesta correcta: D. Cada opción aborda una fase o cambio de estado específico proveyendo un análisis integrado completo.' },
+            { category: 'Ciencias Naturales', question: '¿Qué actividad es la indicada para evidenciar cómo las células procesan azúcares para la obtención de energía (respiración celular)?', options: ['Experimento con levadura para observar la producción de CO2.', 'Disección de una planta para identificar partes que almacenan almidón.', 'Uso de modelos 3D para mostrar estructuras celulares.', 'Análisis de dieta y cálculo de calorías consumidas.'], correctIndex: 0, rationale: 'Respuesta correcta: A. El desprendimiento de CO2 de las levaduras fermentando azúcares demuestra de forma fáctica la liberación de desechos de la respiración celular.' }
+        ];
+
+        let questions = []; // Array que contendrá las preguntas filtradas dinámicamente
+        let mode = 'study';
+        let userName = '';
+        let currentIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let isAnswered = false;
+        let categoryScores = {};
+        let categoryTotals = {};
+        let userErrors = [];
+
+        let timerInterval;
+        let timeElapsed = 0;
+
+        function setMode(newMode) {
+            mode = newMode;
+            document.getElementById('mode-study').className = (newMode === 'study') ? "btn-mode active" : "btn-mode";
+            document.getElementById('mode-exam').className = (newMode === 'exam') ? "btn-mode active" : "btn-mode";
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function startTimer() {
+            timeElapsed = 0;
+            document.getElementById('timer-display').classList.remove('hidden');
+            document.getElementById('timer-text').innerText = "00:00";
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeElapsed++;
+                document.getElementById('timer-text').innerText = formatTime(timeElapsed);
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
+
+        function startExam() {
+            const nameInput = document.getElementById('input-username').value.trim();
+            if (nameInput === '') {
+                alert('Por favor, ingresa tu nombre completo.');
+                return;
+            }
+            userName = nameInput;
+            
+            const selectedCategory = document.getElementById('select-category').value;
+            
+            // FILTRADO DINÁMICO DE MATERIAS ESTABLE
+            if (selectedCategory === 'todos') {
+                questions = [...rawQuestions];
+            } else {
+                questions = rawQuestions.filter(q => q.category === selectedCategory);
+            }
+            
+            categoryScores = {};
+            categoryTotals = {};
+            userErrors = [];
+            
+            questions.forEach(q => {
+                categoryTotals[q.category] = (categoryTotals[q.category] || 0) + 1;
+                categoryScores[q.category] = 0;
+            });
+
+            document.getElementById('step-welcome').classList.add('hidden');
+            document.getElementById('step-quiz').classList.remove('hidden');
+            
+            currentIndex = 0;
+            score = 0;
+            
+            startTimer();
+            loadQuestion();
+        }
+
+        function renderVectorGraphics(type) {
+            const container = document.getElementById('math-graphics');
+            container.innerHTML = '';
+            container.classList.remove('hidden');
+
+            if (type === 'patio') {
+                container.innerHTML = `
+                    <div style="display: flex; flex-direction: column; align-items: center; width:100%;">
+                        <p style="font-size: 11px; font-weight: 800; color: #475569; margin-bottom: 8px;">Zonas A y B del Patio (Línea negra marca la separación de las áreas)</p>
+                        <div class="grid-patio">
+                            <div></div><div></div><div></div><div style="border-left: 4px solid #0f172a;"></div><div></div><div></div><div></div><div></div>
+                            <div></div><div style="font-size: 16px;">A</div><div></div><div style="border-left: 4px solid #0f172a; border-bottom: 4px solid #0f172a;"></div><div style="border-bottom: 4px solid #0f172a;"></div><div style="font-size: 16px;">B</div><div></div><div></div>
+                            <div></div><div></div><div></div><div></div><div style="border-left: 4px solid #0f172a; border-bottom: 4px solid #0f172a;"></div><div style="border-bottom: 4px solid #0f172a;"></div><div style="border-bottom: 4px solid #0f172a;"></div><div></div>
+                            <div></div><div></div><div></div><div></div><div></div><div></div><div style="border-left: 4px solid #0f172a;"></div><div></div>
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'fraccion') {
+                container.innerHTML = `
+                    <div style="width: 100%;">
+                        <p style="font-size: 11px; font-weight: 800; color: #475569; text-align: center; margin-bottom: 10px;">Representaciones del Manual (Identifica la Fracción Impropia):</p>
+                        <div class="fraction-graphics-grid">
+                            <div class="fraction-card-option">
+                                <p>Figura 1</p>
+                                <svg width="55" height="55" viewBox="0 0 100 100">
+                                    <polygon points="50,5 95,50 50,95 5,50" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+                                    <line x1="50" y1="5" x2="50" y2="95" stroke="#0f172a" stroke-width="2"/>
+                                    <line x1="5" y1="50" x2="95" y2="50" stroke="#0f172a" stroke-width="2"/>
+                                    <line x1="18" y1="18" x2="82" y2="82" stroke="#0f172a" stroke-width="2"/>
+                                    <line x1="82" y1="18" x2="18" y2="82" stroke="#0f172a" stroke-width="2"/>
+                                    <polygon points="50,5 68,18 50,50" fill="#38bdf8"/>
+                                    <polygon points="95,50 82,18 50,50" fill="#38bdf8"/>
+                                    <polygon points="95,50 82,82 50,50" fill="#38bdf8"/>
+                                    <polygon points="50,95 18,82 50,50" fill="#38bdf8"/>
+                                </svg>
+                            </div>
+                            <div class="fraction-card-option">
+                                <p>Figura 2</p>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; justify-items: center;">
+                                    <svg width="30" height="30" viewBox="0 0 100 100"><polygon points="50,5 95,50 50,95 5,50" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/><line x1="50" y1="5" x2="50" y2="95" stroke="#0f172a" stroke-width="1.5"/><line x1="5" y1="50" x2="95" y2="50" stroke="#0f172a" stroke-width="1.5"/></svg>
+                                    <svg width="30" height="30" viewBox="0 0 100 100"><polygon points="50,5 95,50 50,95 5,50" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/><line x1="50" y1="5" x2="50" y2="95" stroke="#0f172a" stroke-width="1.5"/><line x1="5" y1="50" x2="95" y2="50" stroke="#0f172a" stroke-width="1.5"/></svg>
+                                    <svg width="30" height="30" viewBox="0 0 100 100"><polygon points="50,5 95,50 50,95 5,50" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/><line x1="50" y1="5" x2="50" y2="95" stroke="#0f172a" stroke-width="1.5"/><line x1="5" y1="50" x2="95" y2="50" stroke="#0f172a" stroke-width="1.5"/></svg>
+                                    <svg width="30" height="30" viewBox="0 0 100 100">
+                                        <polygon points="50,5 95,50 50,95 5,50" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                                        <line x1="50" y1="5" x2="50" y2="95" stroke="#0f172a" stroke-width="1.5"/>
+                                        <line x1="5" y1="50" x2="95" y2="50" stroke="#0f172a" stroke-width="1.5"/>
+                                        <polygon points="5,50 50,5 50,50" fill="#38bdf8"/>
+                                        <polygon points="50,50 95,50 50,95" fill="#38bdf8"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="fraction-card-option">
+                                <p>Figura 3</p>
+                                <div style="display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content:center; height:55px;">
+                                    <div style="display: flex; border: 1px solid #0f172a;">
+                                        <div style="width:10px; height:10px; background:#38bdf8;"></div>
+                                        <div style="width:10px; height:10px; background:#e2e8f0; border-left:1px solid #0f172a;"></div>
+                                        <div style="width:10px; height:10px; background:#e2e8f0; border-left:1px solid #0f172a;"></div>
+                                        <div style="width:10px; height:10px; background:#e2e8f0; border-left:1px solid #0f172a;"></div>
+                                        <div style="width:10px; height:10px; background:#38bdf8; border-left:1px solid #0f172a;"></div>
+                                    </div>
+                                    <div style="display: flex; border: 1px solid #0f172a;">
+                                        <div style="width:10px; height:10px; background:#e2e8f0;"></div>
+                                        <div style="width:10px; height:10px; background:#38bdf8; border-left:1px solid #0f172a;"></div>
+                                        <div style="width:10px; height:10px; background:#38bdf8; border-left:1px solid #0f172a;"></div>
+                                        <div style="width:10px; height:10px; background:#e2e8f0; border-left:1px solid #0f172a;"></div>
+                                        <div style="width:10px; height:10px; background:#e2e8f0; border-left:1px solid #0f172a;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="fraction-card-option">
+                                <p>Figura 4</p>
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; justify-content:center; height:55px;">
+                                    <div style="display: flex; border: 1px solid #0f172a;">
+                                        <div style="width:12px; height:12px; background:#e2e8f0;"></div>
+                                        <div style="width:12px; height:12px; background:#38bdf8; border-left: 1px solid #0f172a;"></div>
+                                        <div style="width:12px; height:12px; background:#e2e8f0; border-left: 1px solid #0f172a;"></div>
+                                    </div>
+                                    <div style="width:12px; height:12px; background:#e2e8f0; border: 1px solid #0f172a;"></div>
+                                    <div style="width:12px; height:12px; background:#38bdf8; border: 1px solid #0f172a;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                document.getElementById('math-graphics').classList.add('hidden');
+            }
+        }
+
+        function loadQuestion() {
+            const q = questions[currentIndex];
+            isAnswered = false;
+            selectedOption = null;
+
+            document.getElementById('progress-text').innerText = `${currentIndex + 1} de ${questions.length}`;
+            document.getElementById('question-category').innerText = q.category;
+            
+            const percentage = ((currentIndex + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+            document.getElementById('question-text').innerText = q.question;
+
+            if (q.graphicsType) {
+                renderVectorGraphics(q.graphicsType);
+            } else {
+                document.getElementById('math-graphics').classList.add('hidden');
+            }
+
+            document.getElementById('rationale-container').classList.add('hidden');
+            
+            const actionBtn = document.getElementById('btn-action');
+            actionBtn.disabled = true;
+            actionBtn.innerText = "Confirmar Respuesta";
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            q.options.forEach((option, idx) => {
+                const letter = String.fromCharCode(65 + idx);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-btn';
+                btn.id = `option-${idx}`;
+                btn.innerHTML = `<span class="option-letter" id="letter-${idx}">${letter}</span><span class="option-text">${option}</span>`;
+                
+                btn.onclick = function() {
+                    selectOption(idx);
+                };
+                
+                container.appendChild(btn);
+            });
+        }
+
+        function selectOption(idx) {
+            if (isAnswered) return; 
+            
+            selectedOption = idx;
+            const q = questions[currentIndex];
+
+            for (let i = 0; i < q.options.length; i++) {
+                const btn = document.getElementById(`option-${i}`);
+                if (btn) btn.className = 'option-btn';
+            }
+
+            const selectedBtn = document.getElementById(`option-${idx}`);
+            if (selectedBtn) {
+                selectedBtn.className = 'option-btn pre-selected';
+            }
+
+            document.getElementById('btn-action').disabled = false;
+        }
+
+        function handleActionButton() {
+            const actionBtn = document.getElementById('btn-action');
+            
+            if (!isAnswered) {
+                isAnswered = true;
+                const q = questions[currentIndex];
+                const correctIdx = q.correctIndex;
+
+                if (selectedOption === correctIdx) {
+                    score++;
+                    categoryScores[q.category] = (categoryScores[q.category] || 0) + 1;
+                } else {
+                    userErrors.push({
+                        question: q.question,
+                        category: q.category,
+                        userAns: q.options[selectedOption],
+                        correctAns: q.options[correctIdx],
+                        rationale: q.rationale
+                    });
+                }
+
+                if (mode === 'study') {
+                    for (let i = 0; i < q.options.length; i++) {
+                        const btn = document.getElementById(`option-${i}`);
+                        if (!btn) continue;
+                        if (i === correctIdx) btn.className = 'option-btn correct-answer';
+                        else if (i === selectedOption) btn.className = 'option-btn selected-incorrect';
+                        else btn.className = 'option-btn fade-out';
+                    }
+                    document.getElementById('rationale-text').innerText = q.rationale;
+                    document.getElementById('rationale-container').classList.remove('hidden');
+                } else {
+                    for (let i = 0; i < q.options.length; i++) {
+                        const btn = document.getElementById(`option-${i}`);
+                        if (!btn) continue;
+                        if (i === selectedOption) btn.className = 'option-btn exam-selected';
+                        else btn.className = 'option-btn fade-out';
+                    }
+                }
+
+                actionBtn.innerText = (currentIndex === questions.length - 1) ? "Finalizar y Ver Nota" : "Siguiente Pregunta";
+            } else {
+                nextQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            stopTimer();
+            document.getElementById('step-quiz').classList.add('hidden');
+            document.getElementById('step-results').classList.remove('hidden');
+            document.getElementById('timer-display').classList.add('hidden');
+
+            document.getElementById('result-username').innerText = userName;
+            document.getElementById('result-score').innerText = `${score} / ${questions.length}`;
+            document.getElementById('result-time-taken').innerText = `Examen finalizado en: ${formatTime(timeElapsed)}`;
+            
+            const pct = Math.round((score / questions.length) * 100);
+            document.getElementById('result-percentage').innerText = `${pct}%`;
+
+            const reportContainer = document.getElementById('category-report-container');
+            reportContainer.innerHTML = '';
+
+            for (const cat in categoryTotals) {
+                const catScore = categoryScores[cat] || 0;
+                const catTotal = categoryTotals[cat];
+                const catPct = Math.round((catScore / catTotal) * 100);
+                const colorClass = catPct >= 70 ? 'text-green' : 'text-orange';
+                const div = document.createElement('div');
+                div.className = 'report-row';
+                div.innerHTML = `<span>${cat}</span><span class="${colorClass}">${catScore}/${catTotal} (${catPct}%)</span>`;
+                reportContainer.appendChild(div);
+            }
+
+            const reviewContainer = document.getElementById('review-container');
+            reviewContainer.innerHTML = '';
+
+            if (userErrors.length === 0) {
+                reviewContainer.innerHTML = `<p style="color: var(--success); font-weight:700;">¡Felicidades! Respondiste las preguntas seleccionadas sin un solo error.</p>`;
+            } else {
+                userErrors.forEach((err, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'review-item';
+                    div.innerHTML = `
+                        <p class="review-q"><span style="color: var(--primary);">[${err.category}]</span> ${err.question}</p>
+                        <p class="review-ans" style="color: var(--error);">Tu respuesta: ${err.userAns}</p>
+                        <p class="review-ans" style="color: var(--success); font-weight:600;">Respuesta oficial: ${err.correctAns}</p>
+                        <p class="rationale-desc" style="font-size:11px; margin-top:4px;"><strong>Justificación:</strong> ${err.rationale}</p>
+                    `;
+                    reviewContainer.appendChild(div);
+                });
+            }
+        }
+
+        function resetQuiz() {
+            document.getElementById('step-results').classList.add('hidden');
+            document.getElementById('step-welcome').classList.remove('hidden');
+            document.getElementById('input-username').value = '';
+            setMode('study');
+        }
+    </script>
+</body>
+</html>
